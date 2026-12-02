@@ -129,7 +129,7 @@ export async function applyStudents(rows: GaudiStudent[]) {
   return { counts, errors };
 }
 
-/** Сотрудники: AppUser.id = Teacher.id = T_<ID>; роли TEACHER и CURATOR берём из Гауди. */
+/** Сотрудники: AppUser.id = Teacher.id = T_<ID>; из Гауди берём только роль TEACHER. Куратора назначает администратор ЭЖП. */
 export async function applyStaff(rows: GaudiStaff[]) {
   const counts = emptyCounts();
   const errors: string[] = [];
@@ -177,23 +177,6 @@ export async function applyStaff(rows: GaudiStaff[]) {
       } else {
         await prisma.teacher.updateMany({ where: { id: t.id }, data: { name: t.fullName } });
       }
-
-      // Группы куратора
-      const curated = gaudiRoles.includes("CURATOR") ? (t.curatedGroupIds ?? []).map(String) : [];
-      const groups = curated.length
-        ? await prisma.group.findMany({ where: { gaudiId: { in: curated } }, select: { id: true } })
-        : [];
-      for (const g of groups) {
-        await prisma.userGroupCurator.upsert({
-          where: { userId_groupId: { userId: t.id, groupId: g.id } },
-          create: { userId: t.id, groupId: g.id, isActive: true },
-          update: { isActive: true, deletedAt: null },
-        });
-      }
-      await prisma.userGroupCurator.updateMany({
-        where: { userId: t.id, isActive: true, groupId: { notIn: groups.map((g) => g.id) } },
-        data: { isActive: false, deletedAt: new Date() },
-      });
 
       await recomputePrimaryRole(t.id);
     } catch (e) {
@@ -295,9 +278,9 @@ export async function resolveLogin(realm: "student" | "staff", numericId: string
   const prefixed = `${realm === "student" ? "S_" : "T_"}${numericId}`;
   try {
     const fetchOne = realm === "student" ? getStudent : getStaff;
-    // В API ID идут с префиксом; на случай, если путь принимает и голое число, пробуем оба варианта.
-    let record = await fetchOne(prefixed);
-    if (!record) record = await fetchOne(numericId);
+    // ID в Гауди - число; на случай, если API ждёт его с префиксом, пробуем и такой вариант.
+    let record = await fetchOne(numericId);
+    if (!record) record = await fetchOne(prefixed);
     if (!record || record.id !== prefixed) return { ok: false, reason: "NOT_FOUND" };
     if (record.isActive === false) {
       await prisma.appUser.updateMany({ where: { id: prefixed }, data: { isActive: false } });

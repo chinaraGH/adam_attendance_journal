@@ -17,6 +17,15 @@ export type GaudiStaff = {
   isActive: boolean;
 };
 
+/**
+ * Внутренний ID всегда с префиксом (S_ студент, T_ сотрудник): у студентов и сотрудников номера в Гауди могут совпадать.
+ * Принимает и голое число, и ID уже с префиксом.
+ */
+export function normalizeGaudiId(kind: "student" | "staff", raw: string | number): string {
+  const digits = String(raw).trim().replace(/^[ST]_/i, "");
+  return `${kind === "student" ? "S_" : "T_"}${digits}`;
+}
+
 export class GaudiUnavailableError extends Error {}
 export class GaudiConfigError extends Error {}
 
@@ -92,7 +101,17 @@ export async function gaudiList<T>(path: string): Promise<T[]> {
 }
 
 export const listGroups = () => gaudiList<GaudiGroup>("groups/");
-export const listStudents = () => gaudiList<GaudiStudent>("students/");
-export const listStaff = () => gaudiList<GaudiStaff>("staff/");
-export const getStudent = (idWithPrefix: string) => gaudiGet<GaudiStudent>(`students/${encodeURIComponent(idWithPrefix)}/`);
-export const getStaff = (idWithPrefix: string) => gaudiGet<GaudiStaff>(`staff/${encodeURIComponent(idWithPrefix)}/`);
+const withStudentId = (s: GaudiStudent): GaudiStudent => ({ ...s, id: normalizeGaudiId("student", s.id) });
+const withStaffId = (s: GaudiStaff): GaudiStaff => ({ ...s, id: normalizeGaudiId("staff", s.id) });
+
+export const listStudents = async () => (await gaudiList<GaudiStudent>("students/")).map(withStudentId);
+export const listStaff = async () => (await gaudiList<GaudiStaff>("staff/")).map(withStaffId);
+/** idInPath - как ID записан в пути запроса: число или с префиксом. В ответе id приводится к виду S_<число>. */
+export const getStudent = async (idInPath: string) => {
+  const r = await gaudiGet<GaudiStudent>(`students/${encodeURIComponent(idInPath)}/`);
+  return r ? withStudentId(r) : null;
+};
+export const getStaff = async (idInPath: string) => {
+  const r = await gaudiGet<GaudiStaff>(`staff/${encodeURIComponent(idInPath)}/`);
+  return r ? withStaffId(r) : null;
+};

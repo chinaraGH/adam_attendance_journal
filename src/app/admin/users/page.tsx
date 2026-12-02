@@ -23,7 +23,7 @@ import {
 } from "@/lib/ui/office";
 import { MANUAL_ROLES } from "@/lib/auth/roles";
 
-import { assignProgramHead, removeProgramHead, runGaudiSync, setGroupProgram, setManualRole } from "./actions";
+import { assignCuratorGroup, assignProgramHead, removeCuratorGroup, removeProgramHead, runGaudiSync, setGroupProgram, setManualRole } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +55,7 @@ export default async function AdminUsersPage(props: { searchParams?: { q?: strin
         displayName: true,
         userRoles: { where: { isActive: true, deletedAt: null }, select: { roleCode: true, source: true } },
         programHeads: { where: { isActive: true, deletedAt: null }, select: { id: true, program: { select: { name: true } } } },
+        curatorGroups: { where: { isActive: true, deletedAt: null }, select: { id: true, group: { select: { name: true } } } },
       },
     }),
     prisma.program.findMany({ where: { deletedAt: null, isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
@@ -76,7 +77,7 @@ export default async function AdminUsersPage(props: { searchParams?: { q?: strin
     <main style={page}>
       <h1 style={h1}>Пользователи и роли</h1>
       <p style={subtitle}>
-        Преподавателей, кураторов и студентов ЭЖП получает из Гауди. Роли «Администратор», «Учебная часть» и «Руководитель направления» назначаются здесь.
+        Преподавателей и студентов ЭЖП получает из Гауди. Роли «Куратор», «Администратор», «Учебная часть» и «Руководитель направления» назначаются здесь. Человеку можно дать несколько ролей, например преподаватель и куратор.
       </p>
 
       {props.searchParams?.ok ? <div style={{ ...notice, marginTop: 12 }}>{props.searchParams.ok}</div> : null}
@@ -133,10 +134,13 @@ export default async function AdminUsersPage(props: { searchParams?: { q?: strin
                       {u.programHeads.length > 0 ? (
                         <div style={{ fontSize: 12, color: "#6b7280" }}>Направления: {u.programHeads.map((h) => h.program.name).join(", ")}</div>
                       ) : null}
+                      {u.curatorGroups.length > 0 ? (
+                        <div style={{ fontSize: 12, color: "#6b7280" }}>Куратор групп: {u.curatorGroups.map((c) => c.group.name).join(", ")}</div>
+                      ) : null}
                     </td>
                     <td style={td}>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        {MANUAL_ROLES.map((code) => {
+                        {MANUAL_ROLES.filter((code) => code === "ADMIN" || code === "ACADEMIC_OFFICE").map((code) => {
                           const row = u.userRoles.find((r) => r.roleCode === code);
                           const has = Boolean(row);
                           const fromEnv = row?.source === "bootstrap";
@@ -175,6 +179,32 @@ export default async function AdminUsersPage(props: { searchParams?: { q?: strin
                           Назначить руководителем
                         </button>
                       </form>
+                      <form action={assignCuratorGroup} style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+                        <input type="hidden" name="userId" value={u.id} />
+                        <input type="hidden" name="q" value={q} />
+                        <select name="groupId" style={{ ...field, minHeight: 36, padding: "4px 8px" }} defaultValue="">
+                          <option value="" disabled>
+                            Группа…
+                          </option>
+                          {groups.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button type="submit" style={btnSmall}>
+                          Назначить куратором
+                        </button>
+                      </form>
+                      {u.curatorGroups.map((c) => (
+                        <form key={c.id} action={removeCuratorGroup} style={{ marginTop: 4 }}>
+                          <input type="hidden" name="id" value={c.id} />
+                          <input type="hidden" name="q" value={q} />
+                          <button type="submit" style={btnSmallDanger}>
+                            Снять с группы «{c.group.name}»
+                          </button>
+                        </form>
+                      ))}
                       {u.programHeads.map((h) => (
                         <form key={h.id} action={removeProgramHead} style={{ marginTop: 4 }}>
                           <input type="hidden" name="id" value={h.id} />

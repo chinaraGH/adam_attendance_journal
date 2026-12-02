@@ -3,11 +3,11 @@ import { prisma } from "@/lib/prisma";
 /** От старшей роли к младшей: по этому порядку выбирается роль по умолчанию при входе. */
 export const ROLE_PRIORITY = ["ADMIN", "ACADEMIC_OFFICE", "PROGRAM_HEAD", "CURATOR", "TEACHER", "STUDENT"] as const;
 
-/** Роли, которые приходят из Гауди. Остальные назначаются в самой ЭЖП. */
-export const GAUDI_ROLES = ["TEACHER", "CURATOR"] as const;
+/** Роли, которые приходят из Гауди (преподаватель; студент определяется по realm). Остальные назначаются в самой ЭЖП. */
+export const GAUDI_ROLES = ["TEACHER"] as const;
 
 /** Роли, которые назначает администратор ЭЖП. */
-export const MANUAL_ROLES = ["ADMIN", "ACADEMIC_OFFICE", "PROGRAM_HEAD"] as const;
+export const MANUAL_ROLES = ["ADMIN", "ACADEMIC_OFFICE", "PROGRAM_HEAD", "CURATOR"] as const;
 
 export const NO_ROLE = "NONE";
 

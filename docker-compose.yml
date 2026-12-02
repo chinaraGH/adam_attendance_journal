@@ -1,8 +1,9 @@
-# ЭЖП: два контейнера (база PostgreSQL и приложение). Третий, Caddy с HTTPS, включается профилем "https".
+# ЭЖП: три контейнера. db (PostgreSQL), app (приложение) и caddy (HTTPS и домен).
+# Когда ЭЖП переедет на сервер университета со своим прокси, caddy можно не запускать:
+#   docker compose up -d --build db app
 #
 #   cp .env.docker.example .env      # заполнить значения
-#   docker compose up -d --build     # без HTTPS (за прокси университета)
-#   docker compose --profile https up -d --build   # с автоматическим HTTPS через Caddy (нужен домен)
+#   docker compose up -d --build
 services:
   db:
     image: postgres:16-alpine
@@ -35,7 +36,6 @@ services:
       - "${APP_PORT:-3000}:3000"
 
   caddy:
-    profiles: ["https"]
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
