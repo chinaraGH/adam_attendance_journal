@@ -1,0 +1,56 @@
+# ЭЖП: два контейнера (база PostgreSQL и приложение). Третий, Caddy с HTTPS, включается профилем "https".
+#
+#   cp .env.docker.example .env      # заполнить значения
+#   docker compose up -d --build     # без HTTPS (за прокси университета)
+#   docker compose --profile https up -d --build   # с автоматическим HTTPS через Caddy (нужен домен)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ezhp}
+      POSTGRES_USER: ${POSTGRES_USER:-ezhp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      TZ: UTC
+    volumes:
+      - ezhp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ezhp}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-ezhp}
+      ENABLE_INTERNAL_SCHEDULER: "true"
+      PORT: "3000"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+  caddy:
+    profiles: ["https"]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?задайте APP_DOMAIN в .env}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  ezhp_pgdata:
+  caddy_data:
+  caddy_config:

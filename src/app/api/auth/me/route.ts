@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { formatRoleLabel } from "@/lib/ui/labels";
+import { getActiveRoles } from "@/lib/auth/roles";
 
 export async function GET() {
   let actor: Awaited<ReturnType<typeof getCurrentUser>>;
@@ -14,7 +15,7 @@ export async function GET() {
 
   const user = await prisma.appUser.findFirst({
     where: { id: actor.id, isActive: true, deletedAt: null },
-    select: { id: true, role: true, isActive: true, createdAt: true, updatedAt: true },
+    select: { id: true, role: true, isActive: true, createdAt: true, updatedAt: true, displayName: true },
   });
 
   if (!user) {
@@ -34,8 +35,17 @@ export async function GET() {
       ? await prisma.student.findFirst({ where: { id: actor.id, isActive: true, deletedAt: null }, select: { name: true } })
       : null;
   // Имена хранятся только у преподавателей и студентов; у остальных ролей показываем логин.
-  const displayName = teacher?.name ?? student?.name ?? user.id;
+  const displayName = user.displayName ?? teacher?.name ?? student?.name ?? user.id;
 
-  return NextResponse.json({ ok: true, user, teacher, displayName, role: user.role, roleLabel: formatRoleLabel(user.role) });
+  const roles = await getActiveRoles(user.id, user.role);
+  return NextResponse.json({
+    ok: true,
+    user,
+    teacher,
+    displayName,
+    role: actor.role,
+    roleLabel: formatRoleLabel(actor.role),
+    roles: roles.map((r) => ({ code: r, label: formatRoleLabel(r) })),
+  });
 }
 

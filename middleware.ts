@@ -6,6 +6,9 @@ function isPublicPath(pathname: string) {
   return (
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
+    pathname.startsWith("/api/auth/oidc") ||
+    pathname === "/api/auth/callback" ||
+    pathname === "/api/auth/logout" ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/api/cron")

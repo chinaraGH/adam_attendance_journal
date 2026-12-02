@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionCookieName, signSessionToken } from "@/lib/auth/session";
 import { getDashboardPathForRole } from "@/lib/auth/role-routes";
+import { isTestLoginEnabled, sessionCookieOptions } from "@/lib/auth/config";
+import { getActiveRoles } from "@/lib/auth/roles";
 
 type LoginState = { ok: true } | { ok: false; error: string };
 
@@ -17,6 +19,8 @@ function getTestPassword(): string | null {
 }
 
 export async function loginWithPassword(_prevState: LoginState, formData: FormData): Promise<LoginState> {
+  if (!isTestLoginEnabled()) return { ok: false, error: "INVALID" };
+
   const login = formData.get("login");
   const password = formData.get("password");
 
@@ -37,16 +41,12 @@ export async function loginWithPassword(_prevState: LoginState, formData: FormDa
   });
   if (!user) return { ok: false, error: "INVALID" };
 
-  const token = await signSessionToken({ sub: user.id, role: user.role });
-  cookies().set(getSessionCookieName(), token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  const roles = await getActiveRoles(user.id, user.role);
+  const role = roles[0] ?? user.role;
+  const token = await signSessionToken({ sub: user.id, role });
+  cookies().set(getSessionCookieName(), token, sessionCookieOptions());
 
-  redirect(getDashboardPathForRole(user.role as any));
+  redirect(getDashboardPathForRole(role as any));
 }
 
 export async function logout() {

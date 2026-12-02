@@ -43,3 +43,19 @@ export function getSessionCookieName() {
   return COOKIE_NAME;
 }
 
+
+/** Короткоживущий подписанный токен для промежуточных шагов входа (state, nonce, PKCE). */
+export async function signFlowToken(payload: Record<string, string>, ttl: string = "10m") {
+  return new SignJWT(payload).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(ttl).sign(getSecret());
+}
+
+export async function verifyFlowToken(token: string): Promise<Record<string, string> | null> {
+  try {
+    const { payload } = await jwtVerify(token, getSecret());
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(payload)) if (typeof v === "string") out[k] = v;
+    return out;
+  } catch {
+    return null;
+  }
+}

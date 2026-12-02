@@ -12,7 +12,7 @@ export function AppChrome() {
   const pathname = usePathname() ?? "";
   const [parentPath, setParentPath] = useState("/");
   const [prevPath, setPrevPath] = useState<string | null>(null);
-  const [me, setMe] = useState<{ displayName: string; roleLabel: string; role: string } | null>(null);
+  const [me, setMe] = useState<{ displayName: string; roleLabel: string; role: string; roles: { code: string; label: string }[] } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !pathname) return;
@@ -45,7 +45,7 @@ export function AppChrome() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (cancelled) return;
-        setMe(d?.ok ? { displayName: String(d.displayName ?? ""), roleLabel: String(d.roleLabel ?? ""), role: String(d.role ?? "") } : null);
+        setMe(d?.ok ? { displayName: String(d.displayName ?? ""), roleLabel: String(d.roleLabel ?? ""), role: String(d.role ?? ""), roles: Array.isArray(d.roles) ? d.roles : [] } : null);
       })
       .catch(() => {
         if (!cancelled) setMe(null);
@@ -89,7 +89,7 @@ export function AppChrome() {
         : me?.role === "ADMIN" || me?.role === "ACADEMIC_OFFICE"
           ? "/acadepartment"
           : "/teacher"
-      : pathname === "/admin/audit" || pathname === "/admin/integration"
+      : pathname === "/admin/audit" || pathname === "/admin/integration" || pathname === "/admin/users"
       ? "/acadepartment"
       : adminGroup || /^\/admin\/students\/[^/]+$/.test(pathname)
       ? (prevPath || "/acadepartment")
@@ -101,9 +101,42 @@ export function AppChrome() {
     <BackToolbar style={{ gap: 12, justifyContent: "space-between" }}>
       <ExitButton label="Назад" to={backTarget} preferTo />
       {me ? (
-        <div style={{ minWidth: 0, textAlign: "right", lineHeight: 1.25 }} title={`${me.displayName} · ${me.roleLabel}`}>
-          <div style={{ fontWeight: 800, fontSize: 14, color: "#111827", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me.displayName}</div>
-          <div style={{ fontSize: 12, color: "#6b7280", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me.roleLabel}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+          <div style={{ minWidth: 0, textAlign: "right", lineHeight: 1.25 }} title={`${me.displayName} · ${me.roleLabel}`}>
+            <div style={{ fontWeight: 800, fontSize: 14, color: "#111827", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me.displayName}</div>
+            {me.roles.length > 1 ? (
+              <select
+                aria-label="Роль"
+                value={me.role}
+                onChange={async (e) => {
+                  const res = await fetch("/api/auth/switch-role", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ role: e.target.value }),
+                  });
+                  const d = await res.json().catch(() => null);
+                  if (d?.ok) window.location.href = d.redirectTo || "/";
+                }}
+                style={{ fontSize: 12, color: "#6b7280", border: "none", background: "transparent", fontFamily: "inherit", cursor: "pointer", maxWidth: 220 }}
+              >
+                {me.roles.map((r) => (
+                  <option key={r.code} value={r.code}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div style={{ fontSize: 12, color: "#6b7280", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{me.roleLabel}</div>
+            )}
+          </div>
+          <form action="/api/auth/logout" method="post" style={{ margin: 0 }}>
+            <button
+              type="submit"
+              style={{ appearance: "none", border: "1px solid #e5e7eb", borderRadius: 12, padding: "8px 12px", fontWeight: 800, fontSize: 13, fontFamily: "inherit", background: "white", color: "#111827", cursor: "pointer" }}
+            >
+              Выйти
+            </button>
+          </form>
         </div>
       ) : null}
     </BackToolbar>

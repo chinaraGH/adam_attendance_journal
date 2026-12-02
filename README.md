@@ -27,6 +27,10 @@ npm run dev                      # http://localhost:3000
 | Куратор | `CURTEST1` |
 | Студент | `STUDTST1` |
 
+## Университетская версия: Keycloak, Гауди, Docker
+
+См. [docs/ezhp-gaudi-docker.md](docs/ezhp-gaudi-docker.md).
+
 ## Деплой на Vercel
 
 1. Создайте базу PostgreSQL (например, Neon) и скопируйте **прямую** строку подключения.
