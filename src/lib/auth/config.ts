@@ -1,4 +1,4 @@
-/** Настройки входа: Keycloak университета (OIDC) и тестовый вход по логину и паролю. */
+/** Настройки входа через Keycloak университета (OIDC). */
 
 export type OidcRealm = "student" | "staff";
 
@@ -23,18 +23,6 @@ export function oidcClientSecret(realm: OidcRealm): string | null {
 /** Вход через Keycloak включён, когда задан адрес ЭЖП и секреты обоих realm. */
 export function isOidcConfigured(): boolean {
   return Boolean(appBaseUrl() && oidcClientSecret("student") && oidcClientSecret("staff"));
-}
-
-/**
- * Тестовый вход по логину и паролю (UCHTEST1 и т. д.).
- * ENABLE_TEST_LOGIN=true включает его, ENABLE_TEST_LOGIN=false выключает.
- * Без этой переменной он работает только там, где вход через Keycloak не настроен (демо на Vercel, разработка).
- */
-export function isTestLoginEnabled(): boolean {
-  const flag = process.env.ENABLE_TEST_LOGIN?.trim().toLowerCase();
-  if (flag === "true") return true;
-  if (flag === "false") return false;
-  return !isOidcConfigured();
 }
 
 /** Cookie с пометкой secure ставим только при https (иначе браузер не сохранит её на http). */

@@ -19,9 +19,7 @@ until node -e "const {PrismaClient}=require('@prisma/client');const p=new Prisma
 done
 
 echo "[entrypoint] применяю миграции..."
-node scripts/db-bootstrap.mjs before-migrate
 npx prisma migrate deploy
-node scripts/db-bootstrap.mjs after-migrate
 
 echo "[entrypoint] запускаю приложение"
 exec "$@"

@@ -10,7 +10,7 @@ Next.js 14 + Prisma + **PostgreSQL**. Преподаватель отмечае�
 [docs/ezhp-dlya-it.md](docs/ezhp-dlya-it.md) и [docs/ezhp-gaudi-docker.md](docs/ezhp-gaudi-docker.md).
 
 ```bash
-cp .env.docker.example .env      # заполнить значения
+cp .env.example .env             # заполнить значения
 docker compose up -d --build
 ```
 
@@ -18,14 +18,12 @@ docker compose up -d --build
 
 ```bash
 npm install                      # заодно выполнит prisma generate
-cp .env.example .env             # заполнить DATABASE_URL (PostgreSQL), AUTH_SECRET
+cp .env.example .env             # заполнить DATABASE_URL (PostgreSQL), AUTH_SECRET и остальное
 npx prisma migrate deploy        # создаёт таблицы
 npm run dev                      # http://localhost:3000
 ```
 
 Проверка перед выкладкой: `npx tsc --noEmit` и `npm run build`.
-Демо-данные и демо-версия на Vercel описаны отдельно: [docs/demo-vercel.md](docs/demo-vercel.md).
-
 ## Роли и экраны
 
 Роли у одного человека могут совмещаться (например, преподаватель и куратор), переключатель ролей в шапке.

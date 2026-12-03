@@ -1,7 +1,4 @@
-import { prisma } from "@/lib/prisma";
-import { isOidcConfigured, isTestLoginEnabled } from "@/lib/auth/config";
-
-import { LoginForm } from "./login-form";
+import { isOidcConfigured } from "@/lib/auth/config";
 
 export const dynamic = "force-dynamic";
 
@@ -29,26 +26,9 @@ const buttonStyle = {
 
 export default async function LoginPage(props: { searchParams?: { error?: string; next?: string } }) {
   const oidc = isOidcConfigured();
-  const testLogin = isTestLoginEnabled();
   const error = props.searchParams?.error ? ERRORS[props.searchParams.error] ?? null : null;
   const next = props.searchParams?.next && props.searchParams.next.startsWith("/") && !props.searchParams.next.startsWith("//") ? props.searchParams.next : "";
   const nextQuery = next ? `&next=${encodeURIComponent(next)}` : "";
-
-  let users: { id: string; role: string }[] = [];
-  let dbError: string | null = null;
-  if (testLogin) {
-    try {
-      users = await prisma.appUser.findMany({
-        where: { isActive: true, deletedAt: null, role: { not: "LEADERSHIP" } },
-        select: { id: true, role: true },
-        orderBy: [{ role: "asc" }, { id: "asc" }],
-        take: 200,
-      });
-    } catch (e) {
-      console.error("Login page: user list load failed", e);
-      dbError = "Сейчас не удаётся подключиться к базе. Проверьте переменную DATABASE_URL и доступ к PostgreSQL.";
-    }
-  }
 
   return (
     <main style={{ padding: 24, maxWidth: 520, margin: "0 auto" }}>
@@ -77,28 +57,9 @@ export default async function LoginPage(props: { searchParams?: { error?: string
         </div>
       ) : null}
 
-      {testLogin ? (
-        <>
-          <p style={{ marginTop: 16, fontSize: 13, color: "#6b7280", fontWeight: 700 }}>
-            {oidc ? "Тестовый вход (включён переменной ENABLE_TEST_LOGIN)." : "Для тестирования используйте логины из seed."}
-          </p>
-          {dbError ? (
-            <div
-              style={{ marginTop: 16, borderRadius: 12, border: "1px solid #fde68a", background: "#fffbeb", padding: "10px 12px", fontSize: 13, fontWeight: 800, color: "#92400e" }}
-              role="alert"
-            >
-              {dbError}
-            </div>
-          ) : null}
-          <div style={{ marginTop: 16 }}>
-            <LoginForm users={users} dbUnavailable={Boolean(dbError)} />
-          </div>
-        </>
-      ) : null}
-
-      {!oidc && !testLogin ? (
+      {!oidc ? (
         <p style={{ marginTop: 16, fontSize: 13, color: "#6b7280", fontWeight: 700 }}>
-          Вход не настроен. Задайте APP_BASE_URL и секреты OIDC или включите ENABLE_TEST_LOGIN=true.
+          Вход через университетскую систему не настроен. Обратитесь к администратору сервера.
         </p>
       ) : null}
     </main>

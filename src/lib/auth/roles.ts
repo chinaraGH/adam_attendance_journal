@@ -27,7 +27,7 @@ export function pickPrimaryRole(roles: string[]): string | null {
 
 /**
  * Все роли пользователя. Если у него есть записи в user_roles (синхронизированные пользователи Гауди),
- * они главные. Иначе (демо-пользователи) используется поле users.role.
+ * они главные. Иначе используется поле users.role.
  */
 export async function getActiveRoles(userId: string, fallbackRole?: string | null): Promise<string[]> {
   const rows = await prisma.userRole.findMany({

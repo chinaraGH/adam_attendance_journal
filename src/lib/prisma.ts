@@ -4,5 +4,5 @@ const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefi
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
-// Reuse one client per server process (Vercel warm instances) to avoid extra DB connections.
+// Один клиент на процесс сервера, чтобы не открывать лишние подключения к базе.
 globalForPrisma.prisma = prisma;

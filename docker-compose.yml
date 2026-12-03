@@ -1,11 +1,8 @@
 # ЭЖП: два контейнера. db (PostgreSQL) и app (приложение).
-# HTTPS и домен обеспечивает прокси сервера (у университета свой). Прокси направляет запросы на порт APP_PORT этого сервера.
+# HTTPS и домен обеспечивает прокси сервера университета: он направляет запросы на порт APP_PORT этого сервера.
 #
-#   cp .env.docker.example .env      # заполнить значения
+#   cp .env.example .env      # заполнить значения
 #   docker compose up -d --build
-#
-# На личном VPS без своего прокси добавьте третий контейнер, Caddy (сам получает HTTPS-сертификат):
-#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build
 services:
   db:
     image: postgres:16-alpine

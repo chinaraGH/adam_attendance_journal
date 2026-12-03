@@ -43,7 +43,7 @@ export async function setManualRole(formData: FormData) {
     back({ q, error: "Нельзя снять роль администратора у самого себя." });
   }
 
-  // Если у пользователя ещё нет записей о ролях (демо-пользователь), сохраняем его текущую роль, чтобы она не пропала.
+  // Если у пользователя ещё нет записей о ролях, сохраняем его текущую роль, чтобы она не пропала.
   const existingRows = await prisma.userRole.count({ where: { userId, isActive: true, deletedAt: null } });
   if (existingRows === 0 && user.role && user.role !== "NONE" && user.role !== roleCode) {
     await prisma.userRole.upsert({
@@ -149,7 +149,7 @@ export async function assignCuratorGroup(formData: FormData) {
   ]);
   if (!user || !group) return;
 
-  // Демо-пользователю без записей о ролях сохраняем его прежнюю роль.
+  // Пользователю без записей о ролях сохраняем его прежнюю роль.
   const existingRows = await prisma.userRole.count({ where: { userId, isActive: true, deletedAt: null } });
   if (existingRows === 0 && user.role && user.role !== "NONE" && user.role !== "CURATOR") {
     await prisma.userRole.upsert({
