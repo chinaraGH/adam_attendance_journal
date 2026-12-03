@@ -55,7 +55,7 @@ export default async function SemesterAdminPage() {
         <h2 style={h2}>Последняя успешная синхронизация</h2>
         <div style={{ marginTop: 10, display: "grid", gap: 4, fontSize: 14 }}>
           <div>
-            Расписание: <span style={{ fontWeight: 800 }}>{scheduleLastSuccess ? fmtDateTime(scheduleLastSuccess.createdAt) : "—"}</span>
+            Данные Schedule: <span style={{ fontWeight: 800 }}>{scheduleLastSuccess ? fmtDateTime(scheduleLastSuccess.createdAt) : "—"}</span>
           </div>
           <div>
             Данные GAUDI: <span style={{ fontWeight: 800 }}>{gaudiLastSuccess ? fmtDateTime(gaudiLastSuccess.createdAt) : "—"}</span>
