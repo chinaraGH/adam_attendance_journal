@@ -251,7 +251,7 @@ export default async function PointsReportPage(props: { searchParams: { cardId?:
         <div style={{ fontWeight: 700, marginTop: 2 }}>{report.disciplineName} · {card.teacher.name}</div>
         <div style={{ color: "#6b7280", fontSize: 13, marginBottom: 6 }}>
           {report.semesterName}. Посещаемость группы: {report.attendanceRate === null ? "нет данных" : `${String(report.attendanceRate).replace(".", ",")}%`}. Средний итог: {formatPoints(report.averageTotal)} из {formatPoints(report.limits.totalPoints)}.
-          Баллы считаются в момент открытия страницы. Ведомость формирует GAUDI.
+          Баллы считаются в момент открытия страницы.
         </div>
         {report.sessionsTotal > report.planLessons ? (
           <div style={{ border: "1px solid #fde68a", background: "#fffbeb", color: "#92400e", borderRadius: 10, padding: "8px 10px", fontSize: 13, marginBottom: 6 }}>

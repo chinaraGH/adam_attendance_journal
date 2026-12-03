@@ -254,7 +254,7 @@ export default async function StudentPage(props: {
         </div>
       )}
       <div style={{ marginTop: 4, color: "#6b7280", fontSize: 12 }}>
-        Баллы считаются на момент открытия страницы. Итоговая ведомость формируется в GAUDI.
+        Баллы считаются на момент открытия страницы.
       </div>
 
       <div style={{ marginTop: 12, border: "1px solid #e5e7eb", borderRadius: 14, padding: 14, background: "white" }}>
