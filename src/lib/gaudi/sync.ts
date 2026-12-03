@@ -8,6 +8,7 @@ import {
   listGroups,
   listStaff,
   listStudents,
+  normalizeGaudiId,
   type GaudiGroup,
   type GaudiStaff,
   type GaudiStudent,
@@ -193,7 +194,8 @@ export async function applyBootstrapAdmins() {
   const ids = (process.env.BOOTSTRAP_ADMIN_IDS ?? "")
     .split(/[,;\s]+/)
     .map((x) => x.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((x) => (/^[ST]_/i.test(x) ? x.toUpperCase() : normalizeGaudiId("staff", x)));
 
   for (const userId of ids) {
     const user = await prisma.appUser.findUnique({ where: { id: userId }, select: { id: true } });

@@ -1,9 +1,11 @@
-# ЭЖП: три контейнера. db (PostgreSQL), app (приложение) и caddy (HTTPS и домен).
-# Когда ЭЖП переедет на сервер университета со своим прокси, caddy можно не запускать:
-#   docker compose up -d --build db app
+# ЭЖП: два контейнера. db (PostgreSQL) и app (приложение).
+# HTTPS и домен обеспечивает прокси сервера (у университета свой). Прокси направляет запросы на порт APP_PORT этого сервера.
 #
 #   cp .env.docker.example .env      # заполнить значения
 #   docker compose up -d --build
+#
+# На личном VPS без своего прокси добавьте третий контейнер, Caddy (сам получает HTTPS-сертификат):
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build
 services:
   db:
     image: postgres:16-alpine
@@ -33,24 +35,8 @@ services:
       ENABLE_INTERNAL_SCHEDULER: "true"
       PORT: "3000"
     ports:
-      - "${APP_PORT:-3000}:3000"
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      - app
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      APP_DOMAIN: ${APP_DOMAIN:?задайте APP_DOMAIN в .env}
-    volumes:
-      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      # APP_BIND=127.0.0.1, если прокси стоит на этом же сервере; 0.0.0.0, если прокси на другой машине.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
 
 volumes:
   ezhp_pgdata:
-  caddy_data:
-  caddy_config:

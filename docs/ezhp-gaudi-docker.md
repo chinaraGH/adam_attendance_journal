@@ -1,5 +1,7 @@
 # ЭЖП: вход через Keycloak, данные из Гауди, запуск в Docker
 
+Для передачи IT-отделу университета: [ezhp-dlya-it.md](ezhp-dlya-it.md).
+
 ## 1. Что передать IT-отделу
 
 - **Redirect URI** (адрес возврата после входа): `https://<адрес ЭЖП>/api/auth/callback`. Один адрес для обоих realm (student и staff).
@@ -33,7 +35,7 @@ docker compose up -d --build
 docker compose logs -f app
 ```
 
-- Поднимаются три контейнера: база, приложение и Caddy (он сам выпускает HTTPS-сертификат). На сервере университета со своим прокси Caddy не нужен: `docker compose up -d --build db app`.
+- По умолчанию поднимаются два контейнера: база и приложение. HTTPS даёт прокси сервера (у университета свой). На личном VPS без прокси добавляется третий контейнер, Caddy, с автоматическим сертификатом: `docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build` (нужны `APP_DOMAIN` и `APP_BASE_URL` в `.env`).
 - Пароль базы лучше из букв и цифр (он попадает в строку подключения).
 - Секреты хранятся только в `.env` на сервере. В репозиторий `.env` не попадает.
 - Обновление: `git pull && docker compose up -d --build`. Миграции применяются автоматически при старте.
