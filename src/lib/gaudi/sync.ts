@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { splitFullName } from "@/lib/gaudi/full-name";
 import { recomputePrimaryRole, getActiveRoles, GAUDI_ROLES, NO_ROLE } from "@/lib/auth/roles";
 import {
   GaudiUnavailableError,
@@ -95,7 +96,7 @@ export async function applyStudents(rows: GaudiStudent[]) {
   const userById = new Map(existingUsers.map((u) => [u.id, u]));
 
   const newStudents: Array<{ id: string; gaudiId: string; name: string; groupId: string; isActive: boolean }> = [];
-  const newUsers: Array<{ id: string; role: string; isActive: boolean; displayName: string }> = [];
+  const newUsers: Array<{ id: string; role: string; isActive: boolean; displayName: string; lastName: string | null; firstName: string | null; middleName: string | null }> = [];
 
   for (const s of rows) {
     const groupId = groupIdByGaudi.get(String(s.groupId));
@@ -116,9 +117,9 @@ export async function applyStudents(rows: GaudiStudent[]) {
     }
     const user = userById.get(s.id);
     if (!user) {
-      newUsers.push({ id: s.id, role: "STUDENT", isActive, displayName: s.fullName });
+      newUsers.push({ id: s.id, role: "STUDENT", isActive, displayName: s.fullName, ...splitFullName(s.fullName) });
     } else if (user.isActive !== isActive || user.deletedAt || user.displayName !== s.fullName) {
-      await prisma.appUser.update({ where: { id: s.id }, data: { isActive, deletedAt: null, displayName: s.fullName } });
+      await prisma.appUser.update({ where: { id: s.id }, data: { isActive, deletedAt: null, displayName: s.fullName, ...splitFullName(s.fullName) } });
     }
   }
   if (newUsers.length > 0) await prisma.appUser.createMany({ data: newUsers, skipDuplicates: true });
@@ -143,10 +144,10 @@ export async function applyStaff(rows: GaudiStaff[]) {
       const isActive = t.isActive !== false;
       const existing = await prisma.appUser.findUnique({ where: { id: t.id }, select: { id: true } });
       if (existing) {
-        await prisma.appUser.update({ where: { id: t.id }, data: { isActive, deletedAt: null, displayName: t.fullName } });
+        await prisma.appUser.update({ where: { id: t.id }, data: { isActive, deletedAt: null, displayName: t.fullName, ...splitFullName(t.fullName) } });
         counts.updated += 1;
       } else {
-        await prisma.appUser.create({ data: { id: t.id, role: NO_ROLE, isActive, displayName: t.fullName } });
+        await prisma.appUser.create({ data: { id: t.id, role: NO_ROLE, isActive, displayName: t.fullName, ...splitFullName(t.fullName) } });
         counts.added += 1;
       }
 
