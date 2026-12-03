@@ -54,7 +54,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/SyncResponse"
         "401":
-          description: Неверный секрет
+          description: Неверный секретный ключ
           content:
             application/json:
               schema:
@@ -110,7 +110,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/TemporarySyncErrorResponse"
         "401":
-          description: Неверный секрет
+          description: Неверный секретный ключ
           content:
             application/json:
               schema:
