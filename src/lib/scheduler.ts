@@ -18,6 +18,10 @@ function jobs(): Job[] {
   if (process.env.GAUDI_API_URL && process.env.GAUDI_API_KEY) {
     list.push({ name: "sync-gaudi", path: "/api/cron/sync-gaudi", everyMs: gaudiEveryMin * MIN, firstDelayMs: 30_000 });
   }
+  if (process.env.SCHEDULE_API_URL) {
+    const scheduleEveryMin = Math.max(5, Number(process.env.SCHEDULE_SYNC_INTERVAL_MIN ?? 15) || 15);
+    list.push({ name: "sync-schedule", path: "/api/cron/sync-schedule", everyMs: scheduleEveryMin * MIN, firstDelayMs: 90_000 });
+  }
   return list;
 }
 

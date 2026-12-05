@@ -89,7 +89,7 @@ export function AppChrome() {
         : me?.role === "ADMIN" || me?.role === "ACADEMIC_OFFICE"
           ? "/acadepartment"
           : "/teacher"
-      : pathname === "/admin/audit" || pathname === "/admin/integration" || pathname === "/admin/users"
+      : pathname === "/admin/audit" || pathname === "/admin/integration" || pathname === "/admin/users" || pathname === "/admin/schedule"
       ? "/acadepartment"
       : adminGroup || /^\/admin\/students\/[^/]+$/.test(pathname)
       ? (prevPath || "/acadepartment")

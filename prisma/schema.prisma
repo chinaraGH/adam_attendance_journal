@@ -215,6 +215,8 @@ model ClassSession {
   semesterResolutionStatus String?       @map("semester_resolution_status")
   startTime                DateTime      @map("start_time") @db.Timestamptz(6)
   endTime                  DateTime      @map("end_time") @db.Timestamptz(6)
+  classroom                String?       @map("classroom")
+  lessonType               String?       @map("lesson_type")
   status                   String        @default("scheduled")
   statusV2                 String?       @map("status_v2")
   openedAt                 DateTime?     @map("opened_at") @db.Timestamptz(6)
@@ -463,4 +465,16 @@ model UserProgramHead {
   @@index([userId])
   @@index([programId])
   @@map("user_program_heads")
+}
+
+/// Ручное сопоставление имени из Schedule с преподавателем или группой из Гауди.
+model ScheduleNameAlias {
+  id           String   @id @default(cuid())
+  kind         String   @map("kind")
+  scheduleName String   @map("schedule_name")
+  targetId     String   @map("target_id")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([kind, scheduleName], map: "schedule_name_aliases_kind_name_key")
+  @@map("schedule_name_aliases")
 }

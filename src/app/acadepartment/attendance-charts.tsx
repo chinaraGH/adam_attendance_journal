@@ -937,6 +937,11 @@ export function AcadepartmentNavButtons(props: {
         </Link>
       ) : null}
       {props.isAdmin ? (
+        <Link href="/admin/schedule" style={office.btnOutline}>
+          Расписание
+        </Link>
+      ) : null}
+      {props.isAdmin ? (
         <Link href="/admin/audit" style={office.btnOutline}>
           Журнал действий
         </Link>

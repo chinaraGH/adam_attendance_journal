@@ -99,6 +99,14 @@ export async function POST(request: Request) {
         { OR: [{ statusV2: { not: "cancelled" } }, { statusV2: null, status: { not: "cancelled" } }] },
         // в закрытом семестре ничего не меняем
         { OR: [{ semesterId: null }, { semester: { isLocked: false } }] },
+        // уже закрытые занятия берём снова, только если в них остались неотмеченные студенты
+        {
+          OR: [
+            { statusV2: null },
+            { statusV2: { not: "auto_closed" } },
+            { attendances: { some: { isActive: true, deletedAt: null, statusV2: null, status: null } } },
+          ],
+        },
       ],
     },
     select: { id: true, groupId: true, statusV2: true, status: true },
